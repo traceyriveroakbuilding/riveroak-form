@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Home Selections — Riveroak Building</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --color-bg: #ffffff;
+    --color-bg-secondary: #f5f5f3;
+    --color-bg-tertiary: #eeede9;
+    --color-text-primary: #1a1a18;
+    --color-text-secondary: #6b6b67;
+    --color-border: rgba(0,0,0,0.12);
+    --color-border-strong: rgba(0,0,0,0.25);
+    --color-success: #3b6d11;
+    --color-danger: #a32d2d;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: #1e1e1c;
+      --color-bg-secondary: #2a2a28;
+      --color-bg-tertiary: #333331;
+      --color-text-primary: #f0efeb;
+      --color-text-secondary: #9b9b96;
+      --color-border: rgba(255,255,255,0.1);
+      --color-border-strong: rgba(255,255,255,0.22);
+      --color-success: #97c459;
+      --color-danger: #f09595;
+    }
+  }
+  body { font-family: var(--font); background: var(--color-bg-tertiary); color: var(--color-text-primary); min-height: 100vh; padding: 2rem 1rem; }
+  .page-wrap { max-width: 900px; margin: 0 auto; }
+  .page-header { margin-bottom: 2rem; }
+  .page-header h1 { font-size: 26px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .page-header p { font-size: 15px; color: var(--color-text-secondary); }
+  .tabs-scroll { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .tab { font-size: 13px; font-weight: 400; font-family: var(--font); padding: 6px 14px; border-radius: var(--radius-md); border: 0.5px solid var(--color-border-strong); cursor: pointer; background: transparent; color: var(--color-text-secondary); transition: all 0.15s; }
+  .tab:hover { background: var(--color-bg-secondary); }
+  .tab.active { background: var(--color-bg-secondary); color: var(--color-text-primary); border-color: var(--color-border-strong); font-weight: 500; }
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+  .card { background: var(--color-bg); border: 0.5px solid var(--color-border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .section-title { font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .section-subtitle { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+  .subsection-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 14px; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 13px; color: var(--color-text-secondary); }
+  .field input { font-size: 14px; font-family: var(--font); padding: 8px 11px; border: 0.5px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-bg-secondary); color: var(--color-text-primary); width: 100%; outline: none; transition: border-color 0.12s, background 0.12s; }
+  .field input:focus { border-color: var(--color-border-strong); background: var(--color-bg); box-shadow: 0 0 0 3px rgba(0,0,0,0.06); }
+  .extra-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; margin-top: 16px; }
+  .notes-area { width: 100%; font-size: 14px; font-family: var(--font); padding: 10px 12px; border: 0.5px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-bg-secondary); color: var(--color-text-primary); resize: vertical; min-height: 80px; outline: none; transition: border-color 0.12s, background 0.12s; }
+  .notes-area:focus { border-color: var(--color-border-strong); background: var(--color-bg); box-shadow: 0 0 0 3px rgba(0,0,0,0.06); }
+  .upload-zone { border: 1.5px dashed var(--color-border-strong); border-radius: var(--radius-md); padding: 1.25rem; text-align: center; cursor: pointer; transition: background 0.15s; margin-top: 4px; }
+  .upload-zone:hover { background: var(--color-bg-secondary); }
+  .upload-zone p { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 8px; }
+  .upload-btn { font-size: 13px; font-family: var(--font); padding: 6px 16px; border-radius: var(--radius-md); border: 0.5px solid var(--color-border-strong); background: transparent; color: var(--color-text-primary); cursor: pointer; transition: background 0.15s; }
+  .upload-btn:hover { background: var(--color-bg-secondary); }
+  .image-preview-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .image-thumb { position: relative; width: 90px; height: 90px; border-radius: var(--radius-md); overflow: hidden; border: 0.5px solid var(--color-border); }
+  .image-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .remove-img { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,0.55); color: #fff; font-size: 14px; font-family: var(--font); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; padding: 0; }
+  .form-footer { display: flex; align-items: center; gap: 14px; margin-top: 1.5rem; padding: 1.25rem 1.5rem; background: var(--color-bg); border: 0.5px solid var(--color-border); border-radius: var(--radius-lg); flex-wrap: wrap; }
+  .btn { font-size: 14px; font-weight: 500; font-family: var(--font); padding: 9px 22px; border-radius: var(--radius-md); border: 0.5px solid var(--color-border-strong); background: var(--color-bg-secondary); color: var(--color-text-primary); cursor: pointer; transition: all 0.15s; }
+  .btn:hover { background: var(--color-bg-tertiary); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-nav { font-size: 13px; padding: 7px 16px; font-family: var(--font); border-radius: var(--radius-md); border: 0.5px solid var(--color-border); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+  .btn-nav:hover { background: var(--color-bg-secondary); }
+  .btn-nav:disabled { opacity: 0.3; cursor: default; }
+  .nav-btns { display: flex; gap: 8px; margin-left: auto; }
+  .status-msg { font-size: 13px; }
+  .status-msg.success { color: var(--color-success); }
+  .status-msg.error { color: var(--color-danger); }
+  .progress-bar-wrap { height: 3px; background: var(--color-border); border-radius: 2px; margin-bottom: 1.5rem; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--color-text-secondary); border-radius: 2px; transition: width 0.3s ease; }
+  .client-card { background: var(--color-bg); border: 0.5px solid var(--color-border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+  .client-card-label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 12px; }
+  .client-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .client-grid .field input { background: var(--color-bg-secondary); }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="page-header">
+    <img src="data:image/jpeg;base64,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t4re3iSC3iUJHFEoVVUdAB6VLXPeB/Ek3iizv5p444XttQntAEPBVHwGPviuf+HvxE1Hxl4q8SWNxaxW9npl1LbQtHDIC+x9uTITsJ9hyKAL/ib4O+C/GGqf2jrHh2zvb7+Kdkwz4/vY6/jXVafp9tpVlDaWdvHaWsKhY4YUCqqjoABVhWDZAIOOuD0opO5aSOQ8V/CPwd431BL/AFzw9Z394oA850+ZgOgJHUfWum0zTbPRrKCzsLWOytIF2RwQqFRF9ABVmim7vQLIxtD8H6L4ZvNSu9K06KxudSl8+7kjGDK/qfzP51s0UUhpWCiiigYUUUUAFFFFABRRRQAVFdWsN9azW1xEs9vMjRyRSDKsp4KkehqWimhNXKVjoen6XcTXFpZQ200yJFJJEgBZEBCKfZQTj61TtvBeg2etS6vBo9nDqkmd15HEBIc9Tn1rZoouTymRq3hHRteklk1HS7W9kmjWKRpowxKqxZR+DHI96frfhXSPEsMEWrabbalHA++JbhNwRsYyPQ4rUoouHKZes+F9J8RWcVrqenwX1vEQyRyrkKQMZHpxxVmHSbODS106O0hjsFjMItkXEYQ8FcemKt0UXGo2KTaJYSaT/ZbWkR07yvJ+y7R5flgY249MVcVRGoVRhV4AHalopDKy6dbR6hJfrbxreyRrC84X52RSSqk+gJbj3qrfeF9I1Sa5lu9MtLiS5iEEzSQhjJGM4Uk9hk/nWnRTJ5SnNo9ncSWby20Mr2bbrZmTJiO0rlfQ4JH0qtfeFdI1PUFvrvTLW5vE8vbPLEGcbCSmD22ksR9TWrRQmHKV2062bUFvzBGb1YzCJ8fMEJBK59MgflU0kYkjdGAYMCCD0OadRSK6WMzSPDGleHxKNL0+208SqquLeMIGCjaoOPQcfSm6D4U0bwusy6TpdppqTHdItrGEDn1IFatFO5PKZWjeFdG8Oz3U+l6Xa6fNdNunkt4whkJJ5b165p7eGdKbSZdL/s62/s2VmaS18seW5Y7myvTk5P1NaVFFw5SlaaLY2F1Pc21nb289wqrM8MYQyBfu5x1wM1V0nwjonh+6mutM0ey0+5mz5ktvCFZ8nJB9s5P1rXoouHKZOl+E9G0PULq+0/TLWyu7o5uJoYwrS5OSWPc55o03wno+j6hd39hplraX10xae4hjCvKSckse+TzWtRRcOUrWum21gZjbQJAZpDJLtH3mPVj71ZoopFhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAf/Z" alt="Riveroak Building Co." style="height: 80px; width: auto; margin-bottom: 1.25rem; display: block;" />
+    <h1>Home selections</h1>
+    <p>Riveroak Building — fill in your selections for each category and submit.</p>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:3%"></div></div>
+  <div class="client-card" id="clientInfoCard">
+    <div class="client-card-label">Client information</div>
+    <div class="client-grid">
+      <div class="field"><label>Client name</label><input type="text" id="clientName" placeholder="Full name" oninput="updateClientBanner()" /></div>
+      <div class="field"><label>Property address</label><input type="text" id="clientAddress" placeholder="123 Main St" oninput="updateClientBanner()" /></div>
+      <div class="field"><label>Email</label><input type="email" id="clientEmail" placeholder="email@example.com" oninput="updateClientBanner()" /></div>
+      <div class="field"><label>Phone</label><input type="tel" id="clientPhone" placeholder="(555) 000-0000" oninput="updateClientBanner()" /></div>
+    </div>
+  </div>
+  <div class="tabs-scroll" id="tabs"></div>
+  <div id="panels"></div>
+  <div class="form-footer">
+    <button class="btn" id="submitBtn" onclick="submitForm()">Submit selections</button>
+    <button class="btn" onclick="downloadExcel()" style="opacity:0.85;">Download Excel</button>
+    <span class="status-msg" id="statusMsg"></span>
+    <div class="nav-btns">
+      <button class="btn-nav" id="prevBtn" onclick="navigate(-1)">← Previous</button>
+      <button class="btn-nav" id="nextBtn" onclick="navigate(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────
+// When deployed, this should point to your server URL.
+// e.g. "https://riveroak-form.onrender.com"
+// Leave as empty string to auto-detect (works when served from same server).
+const SERVER_URL = '';
+function api(path) { return (SERVER_URL || '') + path; }
+
+const sections = [
+  { id: "exterior", label: "Exterior", fields: ["Siding","Siding Material 2","Front Door","Garage Door","Primary Color","Secondary Color","Trim Color","Roof Material 1","Roof Material 2","Gutters","Soffits","Garage Walk Through Door","Side Door","Rear Door","Rear Door 2","Basement Door","Windows 1","Windows 2","Door Locks","Door Locks 2","Door Locks 3"] },
+  { id: "ext-lighting", label: "Exterior lighting", fields: ["Front Door Lighting","Back Door Lighting","Garage Door Lighting","Patio/Deck Lighting","Other"] },
+  { id: "interior", label: "Interior", fields: ["Trim 1","Window and Door Casings","Wall Paint 1","Wall Paint 2","Ceiling Paint","Trim Paint","Flooring","Flooring 2","Interior Doors","Door Hardware","Door Knobs","Electric Switch Plates","Insulation (R-Factor, Etc.)"] },
+  { id: "kitchen", label: "Kitchen", fields: ["Countertops 1","Countertops 2","Backsplash","Cabinets 1","Cabinets 2","Hardware","Island","Sink","Faucet","Appliances","Special Features","Other"] },
+  { id: "bath-primary", label: "Primary bathroom", fields: ["Vanity(s)","Vanity Finish","Countertops","Hardware","Sink","Faucets","Toilet","Tub","Flooring","Shower Floor","Shower Walls","Shower Faucet","Tub Faucet","Other"] },
+  { id: "bath-2", label: "Bathroom 2", fields: ["Vanity(s)","Vanity Finish","Countertops","Hardware","Sink","Faucets","Toilet","Tub","Flooring","Shower Floor","Shower Walls","Shower Faucet","Tub Faucet","Other"] },
+  { id: "bath-3", label: "Bathroom 3", fields: ["Vanity(s)","Vanity Finish","Countertops","Hardware","Sink","Faucets","Toilet","Tub","Flooring","Shower Floor","Shower Walls","Shower Faucet","Tub Faucet","Other"] },
+  { id: "bath-4", label: "Bathroom 4", fields: ["Vanity(s)","Vanity Finish","Countertops","Hardware","Sink","Faucets","Toilet","Tub","Flooring","Shower Floor","Shower Walls","Shower Faucet","Tub Faucet","Other"] },
+  { id: "bath-5", label: "Bathroom 5", fields: ["Vanity(s)","Vanity Finish","Countertops","Hardware","Sink","Faucets","Toilet","Tub","Flooring","Shower Floor","Shower Walls","Shower Faucet","Tub Faucet","Other"] },
+  { id: "electrical", label: "Electrical", fields: ["Recessed Lighting","Dimmers","Smart Features","Outlet Plan","Exhaust Fans","Generator","EV Charger","Additional Appliances","Special","Other"] },
+  { id: "hvac", label: "HVAC", fields: ["HVAC System","Additional Systems","Thermostat","Notes"] },
+  { id: "plumbing", label: "Plumbing", fields: ["Hot Water Fuel","Hot Water Tank","Ice Maker Line","Freestanding Ice Maker","Disposal","Vegetable Sink","Pot Filler","Bar","Additional Washer/Dryer","Outside Kitchen (Sink, Ice, Grill)","Gas Dryer","Laundry Sink","Dog Wash","Utility Sink","Spa/Pool","Water Feature/Fountain","Exterior Spigots"] },
+  { id: "storage", label: "Storage", fields: ["Laundry","Garage Storage","Built-ins","Special Features","Other"] },
+  { id: "technology", label: "Technology", fields: ["Cat 5/Other","AV","Security System","Detectors","Outdoor Security Lighting","Gate","Other"] },
+  { id: "misc", label: "Misc", fields: ["Fireplace 1","Fireplace 2","Fireplace 3","Window Treatments","Window Treatments 2","Other"] },
+  { id: "bed1", label: "Bedroom 1", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Closet","Flooring","Built-ins","Other"] },
+  { id: "bed2", label: "Bedroom 2", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Closet","Flooring","Built-ins","Other"] },
+  { id: "bed3", label: "Bedroom 3", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Closet","Flooring","Built-ins","Other"] },
+  { id: "bed4", label: "Bedroom 4", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Closet","Flooring","Built-ins","Other"] },
+  { id: "bed5", label: "Bedroom 5", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Closet","Flooring","Built-ins","Other"] },
+  { id: "bed6", label: "Bedroom 6", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Closet","Flooring","Built-ins","Other"] },
+  { id: "living", label: "Living room", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Lighting 2","Flooring","Built-ins","Other"] },
+  { id: "dining", label: "Dining room", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Lighting 2","Flooring","Built-ins","Other"] },
+  { id: "family", label: "Family room", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Lighting 2","Flooring","Built-ins","Other"] },
+  { id: "study", label: "Study", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Lighting 2","Flooring","Built-ins","Other"] },
+  { id: "workout", label: "Workout room", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Lighting 2","Flooring","Built-ins","Other"] },
+  { id: "game", label: "Game room", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Lighting 2","Flooring","Built-ins","Other"] },
+  { id: "bonus", label: "Bonus room", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Lighting 2","Flooring","Built-ins","Other"] },
+  { id: "laundry", label: "Laundry", fields: ["Paint","Wallpaper","Accent Wall","Lighting","Flooring","Built-ins","Folding Table","Sink","Dog Wash","Other"] },
+  { id: "landscaping", label: "Landscaping", fields: ["Pool","Spa","Front Yard","Side Yard","Back Yard","Side Yard 2","Other Yard","Water Feature","Retaining Wall","Driveway 1","Driveway 2","Fireplace","Fence","Kitchen","Sport Court","Other"] },
+];
+
+let currentSection = 0;
+const formData = {};
+let columns = [];
+
+async function loadColumns() {
+  try {
+    const r = await fetch(api('/api/columns'));
+    const data = await r.json();
+    columns = data.data || [];
+  } catch(e) {
+    console.warn('Could not load columns:', e);
+  }
+}
+
+function buildUI() {
+  const tabsEl = document.getElementById('tabs');
+  const panelsEl = document.getElementById('panels');
+
+  sections.forEach((sec, i) => {
+    formData[sec.id] = { __notes__: '', __images__: [] };
+
+    const tab = document.createElement('button');
+    tab.className = 'tab' + (i === 0 ? ' active' : '');
+    tab.textContent = sec.label;
+    tab.onclick = () => showSection(i);
+    tabsEl.appendChild(tab);
+
+    const panel = document.createElement('div');
+    panel.className = 'section-panel' + (i === 0 ? ' active' : '');
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'section-title';
+    titleEl.textContent = sec.label.charAt(0).toUpperCase() + sec.label.slice(1);
+    panel.appendChild(titleEl);
+
+    const subEl = document.createElement('div');
+    subEl.className = 'section-subtitle';
+    subEl.textContent = 'Fill in your selections below. Leave blank if not applicable.';
+    panel.appendChild(subEl);
+
+    // Client info banner (repeated per section, updated live)
+    const banner = document.createElement('div');
+    banner.className = 'client-card';
+    banner.id = 'clientBanner-' + sec.id;
+    banner.style.cssText = 'padding: 0.75rem 1.25rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 16px; align-items: center;';
+    banner.innerHTML = '<span style="font-size:12px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.06em;font-weight:500;margin-right:4px;">Client:</span><span id="bName-'+sec.id+'" style="font-size:13px;color:var(--color-text-primary);">—</span><span style="color:var(--color-border-strong)">|</span><span id="bAddr-'+sec.id+'" style="font-size:13px;color:var(--color-text-secondary);">—</span><span style="color:var(--color-border-strong)">|</span><span id="bEmail-'+sec.id+'" style="font-size:13px;color:var(--color-text-secondary);">—</span><span style="color:var(--color-border-strong)">|</span><span id="bPhone-'+sec.id+'" style="font-size:13px;color:var(--color-text-secondary);">—</span>';
+    panel.appendChild(banner);
+
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const subLabel = document.createElement('div');
+    subLabel.className = 'subsection-label';
+    subLabel.textContent = sec.label;
+    card.appendChild(subLabel);
+
+    const grid = document.createElement('div');
+    grid.className = 'field-grid';
+    sec.fields.forEach(fieldName => {
+      const fDiv = document.createElement('div');
+      fDiv.className = 'field';
+      const lbl = document.createElement('label');
+      lbl.textContent = fieldName;
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.placeholder = 'Enter selection...';
+      inp.oninput = e => { formData[sec.id][fieldName] = e.target.value; };
+      fDiv.appendChild(lbl);
+      fDiv.appendChild(inp);
+      grid.appendChild(fDiv);
+    });
+    card.appendChild(grid);
+
+    // Notes
+    const notesLabel = document.createElement('div');
+    notesLabel.className = 'extra-label';
+    notesLabel.textContent = 'Notes';
+    card.appendChild(notesLabel);
+    const notesTA = document.createElement('textarea');
+    notesTA.className = 'notes-area';
+    notesTA.placeholder = 'Add any notes or comments for this section...';
+    notesTA.oninput = e => { formData[sec.id]['__notes__'] = e.target.value; };
+    card.appendChild(notesTA);
+
+    // Image upload
+    const imgLabel = document.createElement('div');
+    imgLabel.className = 'extra-label';
+    imgLabel.textContent = 'Photos / attachments';
+    card.appendChild(imgLabel);
+
+    const uploadZone = document.createElement('div');
+    uploadZone.className = 'upload-zone';
+    uploadZone.innerHTML = '<p>Drag & drop images here, or click to browse</p>';
+
+    const uploadBtn = document.createElement('button');
+    uploadBtn.className = 'upload-btn';
+    uploadBtn.type = 'button';
+    uploadBtn.textContent = 'Choose files';
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.multiple = true;
+    fileInput.style.display = 'none';
+
+    const previewGrid = document.createElement('div');
+    previewGrid.className = 'image-preview-grid';
+
+    function addImages(files) {
+      Array.from(files).forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        formData[sec.id]['__images__'].push(file);
+        const reader = new FileReader();
+        reader.onload = e => {
+          const thumb = document.createElement('div');
+          thumb.className = 'image-thumb';
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          img.alt = file.name;
+          const removeBtn = document.createElement('button');
+          removeBtn.className = 'remove-img';
+          removeBtn.type = 'button';
+          removeBtn.textContent = '×';
+          removeBtn.onclick = () => {
+            const idx = formData[sec.id]['__images__'].indexOf(file);
+            if (idx > -1) formData[sec.id]['__images__'].splice(idx, 1);
+            previewGrid.removeChild(thumb);
+          };
+          thumb.appendChild(img);
+          thumb.appendChild(removeBtn);
+          previewGrid.appendChild(thumb);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    uploadBtn.onclick = () => fileInput.click();
+    fileInput.onchange = e => addImages(e.target.files);
+    uploadZone.onclick = e => { if (e.target === uploadZone || e.target.tagName === 'P') fileInput.click(); };
+    uploadZone.ondragover = e => { e.preventDefault(); uploadZone.style.background = 'var(--color-bg-secondary)'; };
+    uploadZone.ondragleave = () => { uploadZone.style.background = ''; };
+    uploadZone.ondrop = e => { e.preventDefault(); uploadZone.style.background = ''; addImages(e.dataTransfer.files); };
+
+    uploadZone.appendChild(uploadBtn);
+    uploadZone.appendChild(fileInput);
+    card.appendChild(uploadZone);
+    card.appendChild(previewGrid);
+
+    panel.appendChild(card);
+    panelsEl.appendChild(panel);
+  });
+
+  updateNavBtns();
+}
+
+function showSection(i) {
+  currentSection = i;
+  document.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('active', j === i));
+  document.querySelectorAll('.section-panel').forEach((p, j) => p.classList.toggle('active', j === i));
+  updateNavBtns();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('progressBar').style.width = Math.round(((i + 1) / sections.length) * 100) + '%';
+}
+
+function navigate(dir) {
+  const next = currentSection + dir;
+  if (next >= 0 && next < sections.length) showSection(next);
+}
+
+function updateNavBtns() {
+  document.getElementById('prevBtn').disabled = currentSection === 0;
+  document.getElementById('nextBtn').disabled = currentSection === sections.length - 1;
+}
+
+async function attachImage(rowId, file) {
+  const fd = new FormData();
+  fd.append('file', file, file.name);
+  const r = await fetch(api('/api/attach/' + rowId), { method: 'POST', body: fd });
+  return r.json();
+}
+
+async function submitForm() {
+  const btn = document.getElementById('submitBtn');
+  const msg = document.getElementById('statusMsg');
+  btn.disabled = true;
+  msg.className = 'status-msg';
+  msg.textContent = 'Submitting...';
+
+  try {
+    if (!columns.length) await loadColumns();
+    if (!columns.length) throw new Error('Could not load sheet columns. Check server connection.');
+
+    const client = getClientInfo();
+    const rows = [];
+
+    // Add client info rows first
+    if (client.name || client.address || client.email || client.phone) {
+      if (client.name)    rows.push({ section: 'Client Info', field: 'Client Name',      value: client.name });
+      if (client.address) rows.push({ section: 'Client Info', field: 'Property Address', value: client.address });
+      if (client.email)   rows.push({ section: 'Client Info', field: 'Email',            value: client.email });
+      if (client.phone)   rows.push({ section: 'Client Info', field: 'Phone',            value: client.phone });
+    }
+
+    sections.forEach(sec => {
+      const data = formData[sec.id];
+      Object.entries(data).forEach(([field, value]) => {
+        if (field.startsWith('__')) return;
+        if (!value || !String(value).trim()) return;
+        rows.push({ section: sec.label, field, value: String(value).trim(), secId: sec.id });
+      });
+      if (data.__notes__ && data.__notes__.trim()) {
+        rows.push({ section: sec.label, field: 'Notes', value: data.__notes__.trim(), secId: sec.id });
+      }
+    });
+
+    if (!rows.length) {
+      msg.className = 'status-msg error';
+      msg.textContent = 'Please fill in at least one field before submitting.';
+      btn.disabled = false;
+      return;
+    }
+
+    // Submit rows in batches of 100
+    const batchSize = 100;
+    const createdRows = [];
+    for (let i = 0; i < rows.length; i += batchSize) {
+      const batch = rows.slice(i, i + batchSize).map(r => ({
+        cells: [
+          { columnId: columns[0].id, value: r.section },
+          { columnId: columns[1] ? columns[1].id : columns[0].id, value: r.field },
+          { columnId: columns[2] ? columns[2].id : columns[0].id, value: r.value }
+        ]
+      }));
+      const res = await fetch(api('/api/rows'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(batch)
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Row submission failed.');
+      if (result.result) createdRows.push(...result.result);
+    }
+
+    // Attach images — attach to the first row of each section that has images
+    let attachCount = 0;
+    const sectionFirstRow = {};
+    createdRows.forEach(row => {
+      // We don't have section mapping here directly, so attach all images
+      // to the first created row as a bundle per section
+    });
+
+    // Build section -> first row ID map from submission order
+    let rowIdx = 0;
+    for (const sec of sections) {
+      const data = formData[sec.id];
+      const secRows = Object.entries(data).filter(([k, v]) => !k.startsWith('__') && v && String(v).trim()).length
+        + (data.__notes__ && data.__notes__.trim() ? 1 : 0);
+      if (secRows > 0 && createdRows[rowIdx]) {
+        sectionFirstRow[sec.id] = createdRows[rowIdx].id;
+        rowIdx += secRows;
+      }
+    }
+
+    for (const sec of sections) {
+      const images = formData[sec.id]['__images__'] || [];
+      const rowId = sectionFirstRow[sec.id];
+      if (!rowId || !images.length) continue;
+      for (const file of images) {
+        await attachImage(rowId, file);
+        attachCount++;
+      }
+    }
+
+    const imgMsg = attachCount > 0 ? ` and attached ${attachCount} image${attachCount !== 1 ? 's' : ''}` : '';
+    msg.className = 'status-msg success';
+    msg.textContent = `Submitted ${rows.length} selection${rows.length !== 1 ? 's' : ''}${imgMsg} successfully.`;
+
+  } catch (err) {
+    msg.className = 'status-msg error';
+    msg.textContent = 'Error: ' + err.message;
+  }
+
+  btn.disabled = false;
+}
+
+function updateClientBanner() {
+  const name = document.getElementById('clientName').value.trim() || '—';
+  const addr = document.getElementById('clientAddress').value.trim() || '—';
+  const email = document.getElementById('clientEmail').value.trim() || '—';
+  const phone = document.getElementById('clientPhone').value.trim() || '—';
+  sections.forEach(sec => {
+    const n = document.getElementById('bName-' + sec.id);
+    const a = document.getElementById('bAddr-' + sec.id);
+    const e = document.getElementById('bEmail-' + sec.id);
+    const p = document.getElementById('bPhone-' + sec.id);
+    if (n) n.textContent = name;
+    if (a) a.textContent = addr;
+    if (e) e.textContent = email;
+    if (p) p.textContent = phone;
+  });
+}
+
+function getClientInfo() {
+  return {
+    name: document.getElementById('clientName').value.trim(),
+    address: document.getElementById('clientAddress').value.trim(),
+    email: document.getElementById('clientEmail').value.trim(),
+    phone: document.getElementById('clientPhone').value.trim(),
+  };
+}
+
+function downloadExcel() {
+  window.location.href = api('/api/download-excel');
+}
+
+loadColumns();
+buildUI();
+</script>
+</body>
+</html>
